@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://uditranjanmedhi.pages.dev/sitemap.xml

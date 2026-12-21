@@ -1,0 +1,46 @@
+name: Publish portfolio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Which version should go live?'
+        required: true
+        type: choice
+        default: current
+        options:
+          - current
+          - restore-original
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the selected version
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.version == 'restore-original' && '7a59219a10279156331fa9f6df073476e05e8f3a' || github.sha }}
+          persist-credentials: false
+      - name: Stage public files only
+        run: |
+          set -eu
+          mkdir public
+          cp -R index.html assets public/
+          for item in favicon.svg Udit-Ranjan-Medhi-Resume.pdf robots.txt sitemap.xml; do
+            if [ -f "$item" ]; then cp "$item" public/; fi
+          done
+          node --check public/assets/main.js
+          if [ -f public/assets/content.js ]; then node --check public/assets/content.js; fi
+      - name: Publish to uditranjanmedhi.pages.dev
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=uditranjanmedhi --branch=main --commit-dirty=true
