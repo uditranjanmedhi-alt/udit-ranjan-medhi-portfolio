@@ -152,7 +152,7 @@ const portfolio = {
     "rupam": {
       "category": "Professional experience",
       "title": "HR Recruiter",
-      "sub": "Rupam Art & Advertising · Guwahati",
+      "sub": "Rupam Art & Advertising · Guwahati | Jul 2024 – Jun 2025",
       "intro": "I worked with four department heads on hiring for marketing, accounts, design and factory roles. Each team had different screening criteria and interview schedules.",
       "metrics": [
         [
