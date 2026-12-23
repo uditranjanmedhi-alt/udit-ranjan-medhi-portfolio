@@ -1257,7 +1257,79 @@ $('.timeline').innerHTML=[
 ['imi','2025 – 2027 · In progress','PGDM · IMI Kolkata','Human Resources and Operations']
 ].map(([k,d,t,p])=>link(k,'<time>'+d+'</time><b>'+t+' ↗</b><p>'+p+'</p>')).join('')
 $('.doors').innerHTML=rooms.map(([id,title,i,h],n)=>'<a class="door" aria-label="'+title+'" href="#'+id+'"><span class="arch"><span class="leaf"><b>'+title+'</b><span class="handle"></span></span></span><strong>0'+(n+1)+' &nbsp; / &nbsp; '+title+' ↗</strong></a>').join('')
-all('.door').forEach(a=>a.onclick=e=>{if(reduced.matches||e.ctrlKey||e.metaKey)return;e.preventDefault();a.classList.add('opening');setTimeout(()=>{a.classList.remove('opening');location.hash=a.hash},430)})
+// Keep the door in viewport coordinates while the document changes underneath.
+let crossing=false,lastDoor=null
+const simpleNavigation=e=>reduced.matches||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0||!Element.prototype.animate
+function curtain(){
+ const el=document.createElement('div')
+ el.setAttribute('aria-hidden','true')
+ el.style.cssText='position:fixed;inset:0;z-index:1000;background:var(--paper);opacity:0;overflow:hidden;touch-action:none'
+ document.body.append(el)
+ return el
+}
+function revealRoom(){
+ const room=$('#room')
+ room.classList.remove('enter')
+ const parts=[room.querySelector('.more'),room.querySelector('h2'),...room.querySelectorAll('.grid>article')]
+ parts.forEach((item,i)=>item.animate([
+  {opacity:0,transform:'translateY('+(i<2?14:28)+'px) scale(.985)'},
+  {opacity:1,transform:'none'}
+ ],{duration:460,delay:Math.min(i,5)*65,easing:'cubic-bezier(.18,.78,.22,1)',fill:'backwards'}))
+}
+all('.door').forEach(a=>a.onclick=async e=>{
+ if(simpleNavigation(e))return
+ e.preventDefault()
+ if(crossing)return
+ crossing=true
+ const original=location.href,arch=a.querySelector('.arch'),rect=arch.getBoundingClientRect()
+ const layer=curtain(),portal=arch.cloneNode(true),leaf=portal.querySelector('.leaf')
+ const finish=()=>{layer.remove();a.classList.remove('opening');arch.style.visibility='';crossing=false}
+ try{
+  layer.style.background='transparent';layer.style.opacity='1'
+  const style=getComputedStyle(arch)
+  for(const key of ['--paint','--light','--h'])portal.style.setProperty(key,style.getPropertyValue(key))
+  Object.assign(portal.style,{position:'absolute',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:0,maxWidth:'none',boxShadow:style.boxShadow})
+  const start=getComputedStyle(arch.querySelector('.leaf')).transform
+  layer.append(portal)
+  arch.style.visibility='hidden';a.classList.add('opening')
+  const scale=Math.max(innerWidth/rect.width,innerHeight/rect.height)*2.3
+  const dx=innerWidth/2-rect.left-rect.width/2,dy=innerHeight/2-rect.top-rect.height/2
+  leaf.animate([{transform:start},{transform:'rotateY(-105deg)',offset:.78},{transform:'rotateY(-116deg)'}],{duration:545,easing:'cubic-bezier(.3,.1,.24,1)',fill:'forwards'})
+  const zoom=portal.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'}],{delay:220,duration:505,easing:'cubic-bezier(.56,.03,.36,1)',fill:'forwards'})
+  const wash=curtain()
+  layer.append(wash)
+  const cover=wash.animate([{opacity:0},{opacity:1}],{duration:235,delay:490,fill:'forwards'})
+  await Promise.all([zoom.finished,cover.finished])
+  if(location.href!==original)return
+  lastDoor=a
+  history.pushState(null,'',a.hash)
+  route()
+  portal.remove()
+  revealRoom()
+  await layer.animate([{opacity:1},{opacity:0}],{duration:235,fill:'forwards'}).finished
+ }catch{if(location.href===original)location.hash=a.hash}
+ finally{finish()}
+})
+$('#room .more').onclick=async e=>{
+ if(simpleNavigation(e))return
+ e.preventDefault()
+ if(crossing)return
+ crossing=true
+ const original=location.href,layer=curtain()
+ try{
+  await layer.animate([{opacity:0},{opacity:1}],{duration:180,fill:'forwards'}).finished
+  if(location.href!==original)return
+  history.pushState(null,'','#work')
+  route()
+  if(lastDoor){
+   lastDoor.scrollIntoView({block:'nearest',behavior:'instant'})
+   lastDoor.focus({preventScroll:true})
+   lastDoor.querySelector('.leaf').animate([{transform:'rotateY(-108deg)'},{transform:'rotateY(0deg)'}],{duration:580,easing:'cubic-bezier(.2,.7,.2,1)'})
+  }
+  await layer.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).finished
+ }finally{layer.remove();crossing=false}
+}
+
 $('select').innerHTML=['Workforce planning','Recruitment','Attrition','Learning & development','Performance','Compensation','Employee relations'].map(t=>'<option>'+t+'</option>').join('')
 $('select').onchange=e=>run(e.target.selectedIndex);run(0)
 function renderCard(k){
