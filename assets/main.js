@@ -1137,7 +1137,6 @@ function flip(){
 }
 book.onclick=flip
 setInterval(()=>{if(!document.hidden&&!reduced.matches&&!(matchMedia('(hover:hover)').matches&&book.matches(':hover,:focus'))&&$('#room').hidden)flip()},3900)
-try{document.body.classList.toggle('night',localStorage.getItem('doors-color')==='night')}catch{}
 const handle=cord.querySelector('span'),chain=cord.querySelector('svg')
 const N=18,step=1/120
 let nodes,rest,drag=null,extension=0,speed=0,frame=0,last=0,carry=0,quiet=0
@@ -1202,7 +1201,6 @@ let pulled=false
 cord.onclick=e=>{
  document.body.classList.toggle('night')
  setThemeIcon()
- try{localStorage.setItem('doors-color',cord.getAttribute('aria-pressed')==='true'?'night':'light')}catch{}
  if(!reduced.matches&&(!pulled||!e.detail)){speed=680;nodes[N].v-=5;nodes[N].u+=.55;wakeChain()}
  pulled=false
 }
