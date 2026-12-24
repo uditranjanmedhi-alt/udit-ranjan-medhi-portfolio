@@ -350,6 +350,18 @@ blockquote{margin:0;font:italic clamp(21px,1.9vw,29px)/1.38 Georgia,serif;letter
 .logo:active svg{transform:perspective(340px) rotateY(-16deg) scale(1.08)}
 .btn:active,.tile:active,.impact button:active,.skills button:active{scale:.965}
 }}
+</style><style>
+#book{touch-action:manipulation}
+#role,#article{position:relative}
+#article.fallback,#book #role.fallback{display:grid;place-items:center}
+#article.fallback{justify-items:start}
+.fallback>span{grid-area:1/1;visibility:hidden;animation:roleCycle 35s step-end infinite!important;animation-delay:var(--delay)!important}
+@keyframes roleCycle{0%{visibility:visible}10%,100%{visibility:hidden}}
+@media(max-width:730px){#article.fallback{justify-items:center}}
+@media(prefers-reduced-motion:no-preference){
+#book .turn{pointer-events:none;backface-visibility:hidden;animation:leafTurn .52s ease-in forwards}
+@keyframes leafTurn{0%{transform:rotateX(0)}85%{opacity:1}100%{transform:rotateX(100deg);opacity:0}}
+}
 </style></head>
 <body><a class="skip" href="#home">Skip to content</a>
 <header><div class="wrap row">
@@ -395,7 +407,41 @@ C1154 314 1048 439 996 540 Z"/><linearGradient id="brass" x2=".24" y2="1"><stop 
 <section class="hero" id="home">
 <div class="intro"><div class="byline"><s></s> Udit Ranjan Medhi</div>
 <h1 aria-label="Hi, I’m Udit Ranjan Medhi">Hi, I'm Udit<span style="color:var(--accent)">.</span></h1>
-<div class="role"><span id="article">I am a</span></div><button id="book" aria-label="Flip to the next role"><span id="role">Talent Acquisition &amp; Recruitment Professional</span><span id="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+<div class="role"><span id="article" class="fallback"><span style="--delay:-35s">I am a</span><span style="--delay:-31.5s">I am an</span><span style="--delay:-28s">I work in</span><span style="--delay:-24.5s">I am an</span><span style="--delay:-21s">I work in</span><span style="--delay:-17.5s">I work in</span><span style="--delay:-14s">I work in</span><span style="--delay:-10.5s">I work in</span><span style="--delay:-7s">I work in</span><span style="--delay:-3.5s">I work in</span></span></div><button id="book" aria-label="Flip to the next role"><span id="role" class="fallback"><span style="--delay:-35s">Talent Acquisition &amp; Recruitment Professional</span><span style="--delay:-31.5s">HR Operations Specialist</span><span style="--delay:-28s">Workforce Planning &amp; Optimization</span><span style="--delay:-24.5s">HR Analytics Practitioner</span><span style="--delay:-21s">Employee Engagement</span><span style="--delay:-17.5s">HR Process Improvement</span><span style="--delay:-14s">Digital HR Transformation</span><span style="--delay:-10.5s">Training &amp; Development</span><span style="--delay:-7s">Performance Management</span><span style="--delay:-3.5s">HR Compliance &amp; Administration</span></span><span id="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button><script>
+(function(){
+ var book=document.getElementById('book'),page=document.getElementById('role'),lead=document.getElementById('article');
+ var titles=[],labels=[],position=0,timer;
+ for(var i=0;i<page.children.length;i++){
+  titles.push(page.children[i].textContent);
+  labels.push(lead.children[i].textContent);
+ }
+ function show(n){
+  position=n%titles.length;
+  page.textContent=titles[position];
+  lead.textContent=labels[position];
+  book.setAttribute('aria-label',titles[position]+'. Tap for next role');
+ }
+ function next(){
+  var prev=page.textContent;
+  show(position+1);
+  var old=book.querySelector('.turn');
+  if(old)book.removeChild(old);
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
+   var sheet=document.createElement('span');
+   sheet.className='turn';sheet.textContent=prev;sheet.setAttribute('aria-hidden','true');
+   book.appendChild(sheet);
+   setTimeout(function(){if(sheet.parentNode)sheet.parentNode.removeChild(sheet)},550);
+  }
+ }
+ function start(){clearInterval(timer);timer=setInterval(next,3500)}
+ book.onclick=function(){next();start()};
+ window.addEventListener('pageshow',start);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)start()});
+ start();
+ page.className=lead.className='';
+ show(0);
+})();
+</script>
 <p>PGDM ’27, IMI Kolkata &nbsp;·&nbsp; HR &amp; Operations<br>70+ hires, 500+ interviews coordinated</p>
 <div class="actions"><a class="btn primary" href="#work">View My Work <span class="workArrow" aria-hidden="true"><i data-icon="down"></i></span></a>
 </div>
@@ -445,7 +491,7 @@ C1154 314 1048 439 996 540 Z"/><linearGradient id="brass" x2=".24" y2="1"><stop 
 <div id="lab-room"></div><div class="chips" id="notes"></div></main>
 <footer class="wrap row"><a class="brand logo" href="#home"><svg viewBox="190 78 1930 608"><use href="#metal"/></svg>Udit Ranjan Medhi</a><a href="#home">Back to top ↑</a><div class="social"></div></footer>
 <dialog aria-labelledby="detailTitle"><div class="row"><button id="prev">← Back</button><button id="close" aria-label="Close">×</button></div><div id="details"></div></dialog><div id="cursor"></div>
-<script src="assets/main.js?v=roles24"></script><!-- Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+<script src="assets/main.js?v=notebook25"></script><!-- Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
