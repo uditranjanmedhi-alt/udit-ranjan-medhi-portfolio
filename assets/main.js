@@ -1125,18 +1125,31 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const roles=["Talent Acquisition & Recruitment Professional","HR Operations Specialist","Workforce Planning & Optimization","HR Analytics Practitioner","Employee Engagement","HR Process Improvement","Digital HR Transformation","Training & Development","Performance Management","HR Compliance & Administration"]
 let role=0
 const book=$('#book'),cord=$('#cord')
+let roleTimer
+function scheduleRole(){
+ clearTimeout(roleTimer)
+ if(!document.hidden)roleTimer=setTimeout(()=>{
+  if($('#room').hidden)flip()
+  else scheduleRole()
+ },3900)
+}
 function flip(){
- if(book.getAnimations({subtree:true}).some(a=>a.playState==='running'))return
+ scheduleRole()
  const page=$('#role'),old=page.cloneNode(true)
+ book.querySelector('.turn')?.remove()
  role=(role+1)%roles.length
  $('#article').textContent=role===0?'I am a':role===1||role===3?'I am an':'I work in'
  page.textContent=roles[role]
- if(reduced.matches)return
- old.removeAttribute('id');old.className='turn';old.ariaHidden='true';book.append(old)
- old.animate([{transform:'rotateX(0)'},{transform:'rotateX(85deg)',offset:.65,opacity:1},{transform:'rotateX(159deg)',opacity:0}],{duration:700,easing:'ease-in-out'}).onfinish=()=>old.remove()
+ if(reduced.matches||!old.animate)return
+ old.removeAttribute('id');old.className='turn';old.setAttribute('aria-hidden','true');book.append(old)
+ const remove=()=>old.remove()
+ setTimeout(remove,800)
+ old.animate([{transform:'rotateX(0)'},{transform:'rotateX(85deg)',offset:.65,opacity:1},{transform:'rotateX(159deg)',opacity:0}],{duration:650,easing:'ease-in-out'}).onfinish=remove
 }
 book.onclick=flip
-setInterval(()=>{if(!document.hidden&&!reduced.matches&&!(matchMedia('(hover:hover)').matches&&book.matches(':hover,:focus'))&&$('#room').hidden)flip()},3900)
+document.addEventListener('visibilitychange',scheduleRole)
+addEventListener('pageshow',scheduleRole)
+scheduleRole()
 const handle=cord.querySelector('span'),chain=cord.querySelector('svg')
 const N=18,step=1/120
 let nodes,rest,drag=null,extension=0,speed=0,frame=0,last=0,carry=0,quiet=0
